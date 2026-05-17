@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<title>TNJ WEB TV | IA Completa + Redes Sociais</title>
+
+<!-- HLS.js para streaming -->
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+body {
+    background: radial-gradient(circle at 20% 30%, #0a0f1e, #030507);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.app {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    background: rgba(18, 22, 35, 0.92);
+    backdrop-filter: blur(2px);
+    border-radius: 32px;
+    overflow: hidden;
+    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 183, 255, 0.3);
+}
+
+.topo {
+    background: linear-gradient(135deg, #0077b3, #00b7ff);
+    padding: 18px 25px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.topo span:first-child {
+    background: rgba(255,255,255,0.2);
+    padding: 5px 15px;
+    border-radius: 40px;
+    font-size: 14px;
+}
+
+.topo h1 { font-size: 1.8rem; }
+
+.main-dashboard {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 0;
+}
+
+@media (max-width: 1000px) {
+    .main-dashboard { grid-template-columns: 1fr; }
+}
+
+/* Seção Player */
+.player-section {
+    background: #000000;
+    padding: 10px;
+}
+
+.player-wrapper {
+    position: relative;
+    background: #000;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+}
+
+video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+    display: block;
+}
+
+.controls-bar {
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(12px);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.ctrl-btn {
+    background: rgba(20, 25, 45, 0.9);
+    border: none;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 40px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(0,183,255,0.3);
+}
+
+.ctrl-btn:hover { background: #00b7ff; transform: translateY(-2px); }
+
+/* Redes sociais pequenas */
+.social-mini-bar {
+    background: #0e111b;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    border-top: 1px solid rgba(0,183,255,0.2);
+    font-size: 11px;
+}
+
+.social-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #ccc;
+    text-decoration: none;
+    font-size: 11px;
+    transition: 0.2s;
+    background: rgba(0,183,255,0.1);
+    padding: 4px 10px;
+    border-radius: 40px;
+}
+
+.social-link:hover {
+    color: #00b7ff;
+    background: rgba(0,183,255,0.2);
+}
+
+.social-link img {
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) invert(1);
+}
+
+.whatsapp-link {
+    background: rgba(37, 211, 102, 0.15);
+    color: #25d366;
+}
+
+.whatsapp-link:hover {
+    background: rgba(37, 211, 102, 0.3);
+    color: #25d366;
+}
+
+/* Painel IA */
+.ia-panel {
+    background: #0a0e18;
+    border-left: 2px solid #00b7ff;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 800px;
+}
+
+.ia-header {
+    background: linear-gradient(135deg, #0b1120, #05080f);
+    padding: 18px;
+    text-align: center;
+    border-bottom: 1px solid #00b7ff30;
+}
+
+.ia-header h2 { font-size: 1.3rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ia-header p { font-size: 11px; color: #aaa; margin-top: 5px; }
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 600px;
+    background: #0c1020;
+}
+
+.message {
+    display: flex;
+    gap: 10px;
+    animation: fadeInMsg 0.3s ease;
+}
+
+@keyframes fadeInMsg {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    background: #00b7ff20;
+    flex-shrink: 0;
+}
+
+.message-bubble {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 18px 18px 18px 4px;
+    background: #1a1f2e;
+    color: #eef2ff;
+    font-size: 13px;
+    line-height: 1.5;
+    border: 1px solid rgba(0,183,255,0.15);
+}
+
+.message-bubble strong { color: #7bcfff; }
+.message-bubble em { color: #ffd966; }
+
+.now-info {
+    background: #0f1422;
+    margin: 12px;
+    padding: 12px;
+    border-radius: 20px;
+    border-left: 3px solid #00b7ff;
+}
+
+.loading-overlay-player {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    opacity: 0;
+    border-radius: 24px;
+}
+
+.spinner { width: 45px; height: 45px; border: 4px solid #00b7ff30; border-top: 4px solid #00b7ff; border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+footer { text-align: center; padding: 12px; font-size: 11px; color: #4a5568; background: #070a12; }
+</style>
+</head>
+<body>
+
+<div class="app">
+    <div class="topo">
+        <span>🔴 AO VIVO</span>
+        <h1>📺 TV NOVA JUAREZ</h1>
+        <span>🧠 IA Completa</span>
+    </div>
+
+    <div class="main-dashboard">
+        <div>
+            <div class="player-section">
+                <div class="player-wrapper" id="playerWrapper">
+                    <div class="video-container" id="videoContainer">
+                        <video id="videoPlayer" poster="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=800" preload="metadata"></video>
+                    </div>
+                    <div id="loadingOverlay" class="loading-overlay-player"><div class="spinner"></div></div>
+                </div>
+                <div class="controls-bar">
+                    <button class="ctrl-btn" id="volDownBtn">🔉 -</button>
+                    <button class="ctrl-btn" id="volUpBtn">🔊 +</button>
+                    <button class="ctrl-btn" id="muteBtn">🔇 Mudo</button>
+                    <button class="ctrl-btn" id="fullscreenBtn">📺 Tela Cheia</button>
+                    <button class="ctrl-btn" id="reloadBtn">🔄 Recarregar</button>
+                </div>
+                <!-- Ícones pequenos do Instagram e WhatsApp -->
+                <div class="social-mini-bar">
+                    <a href="https://www.instagram.com/tvnovajuarez_tnj?igsh=cmtyb204dDExbW42" target="_blank" class="social-link" rel="noopener noreferrer">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.334 3.608 1.31.976.975 1.248 2.242 1.31 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.334 2.633-1.31 3.608-.975.976-2.242 1.248-3.608 1.31-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.334-3.608-1.31-.976-.975-1.248-2.242-1.31-3.608-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.062-1.366.334-2.633 1.31-3.608.975-.976 2.242-1.248 3.608-1.31 1.266-.058 1.646-.07 4.85-.07zM12 0C8.741 0 8.332.014 7.052.072 5.197.157 3.619.539 2.373 1.785.128 4.03.072 5.539.072 8.009c0 2.47.056 3.98.301 6.224.263 2.367.811 3.974 2.175 5.338 1.364 1.364 2.971 1.912 5.338 2.175 2.244.245 3.754.301 6.224.301s3.98-.056 6.224-.301c2.367-.263 3.974-.811 5.338-2.175 1.364-1.364 1.912-2.971 2.175-5.338.245-2.244.301-3.754.301-6.224s-.056-3.98-.301-6.224c-.263-2.367-.811-3.974-2.175-5.338C20.37 1.539 18.763.991 16.396.728 14.152.483 12.642.427 10.172.427 8.702.427 7.232.44 5.782.47 3.959.52 2.78.855 1.785 1.85c-.995.995-1.33 2.174-1.38 3.997-.03 1.45-.043 2.92-.043 4.39s.013 2.94.043 4.39c.05 1.823.385 3.002 1.38 3.997.995.995 2.174 1.33 3.997 1.38 1.45.03 2.92.043 4.39.043s2.94-.013 4.39-.043c1.823-.05 3.002-.385 3.997-1.38.995-.995 1.33-2.174 1.38-3.997.03-1.45.043-2.92.043-4.39s-.013-2.94-.043-4.39c-.05-1.823-.385-3.002-1.38-3.997-.995-.995-2.174-1.33-3.997-1.38-1.45-.03-2.92-.043-4.39-.043z'/%3E%3Cpath d='M12 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8z'/%3E%3Ccircle cx='18.406' cy='5.594' r='1.44'/%3E%3C/svg%3E" alt="Instagram">
+                        <span>@tvnovajuarez_tnj</span>
+                    </a>
+                    <a href="https://wa.me/5521977519001?text=Olá%20TV%20Nova%20Juarez!" target="_blank" class="social-link whatsapp-link" rel="noopener noreferrer">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2325d366'%3E%3Cpath d='M12.031 2.016c-5.016 0-9.094 4.078-9.094 9.094 0 1.688.469 3.281 1.266 4.641l-1.313 4.641 4.781-1.266c1.313.797 2.813 1.219 4.359 1.219 5.016 0 9.094-4.078 9.094-9.094s-4.078-9.094-9.094-9.094z'/%3E%3Cpath fill='white' d='M17.015 14.297c-.234.703-1.172 1.266-1.922 1.406-.422.094-.938.141-1.406-.141-.516-.328-1.078-.703-1.594-1.078-.984-.703-1.922-1.547-2.672-2.531-.375-.469-.703-1.031-.703-1.641 0-.656.328-1.219.797-1.641.281-.281.516-.516.703-.844.141-.281.188-.609.047-.891-.094-.281-.563-1.359-.75-1.828-.094-.281-.328-.422-.609-.422h-.656c-.234 0-.563.094-.797.328-.703.656-1.125 1.594-1.125 2.531 0 .938.328 1.875.938 2.672 1.078 1.547 2.531 2.719 4.219 3.422.422.141.844.281 1.313.328.469.047.938-.047 1.359-.281.375-.234.703-.563.938-.938.234-.375.328-.797.234-1.219-.047-.234-.234-.469-.469-.656-.234-.141-.469-.281-.656-.422-.188-.094-.375-.094-.516.047-.234.234-.516.422-.797.563-.234.094-.469.047-.656-.094-.656-.328-1.219-.844-1.594-1.453-.234-.422-.328-.891-.187-1.313.141-.375.422-.703.75-.891.141-.094.234-.234.281-.422.047-.141.047-.281-.047-.422-.094-.141-.328-.656-.469-.891-.094-.141-.234-.234-.422-.234h-.469c-.141 0-.281.047-.422.141-.516.328-.844.891-.938 1.5-.094.609.047 1.219.375 1.734.375.563.891 1.031 1.5 1.359.656.328 1.406.516 2.156.469.703-.047 1.359-.328 1.875-.797.469-.422.797-1.031.891-1.688.094-.656-.047-1.313-.328-1.922-.141-.281-.375-.516-.656-.703-.141-.094-.234-.234-.281-.422-.047-.141-.047-.281.047-.422.141-.281.375-.516.469-.797.094-.234.094-.516-.047-.703-.047-.094-.141-.188-.234-.234-.094-.047-.188-.047-.281-.047h-.563c-.188 0-.375.094-.563.234-.234.188-.422.422-.563.703-.094.234-.141.516-.094.797.047.281.188.516.375.703.094.094.234.188.328.328.094.141.141.281.141.469 0 .234-.094.469-.234.656-.141.188-.281.328-.469.469-.188.094-.422.141-.609.047-.656-.281-1.219-.844-1.641-1.5-.281-.422-.422-.891-.375-1.359z'/%3E%3C/svg%3E" alt="WhatsApp">
+                        <span>(21) 97751-9001</span>
+                    </a>
+                </div>
+            </div>
+            <div class="now-info">
+                <p>📡 <strong>TV Nova Juarez</strong> | Juarez Távora - PB | 24h no ar | Siga-nos nas redes!</p>
+            </div>
+        </div>
+
+        <div class="ia-panel">
+            <div class="ia-header">
+                <h2>🎬 IA Guia de Programação</h2>
+                <p>⚡ Fala sobre FILMES (Marvel, DC, Trapalhões, Mazzaropi, Chaves, Chapolin, Jackie Chan, Bruce Lee, Terror, Ciência), LANÇAMENTOS, FUTEBOL e COMERCIAIS</p>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="message">
+                    <div class="message-avatar">🎤</div>
+                    <div class="message-bubble">
+                        <strong>🎬 IA SUPER ATIVADA!</strong><br><br>
+                        Eu sei TUDO sobre a programação da TV Nova Juarez!<br>
+                        ✅ Falo de todos os filmes da <strong>Marvel, DC, Trapalhões, Mazzaropi, Chaves, Chapolin, Jackie Chan, Bruce Lee</strong><br>
+                        ✅ Filmes de <strong>Terror, Ciência, Tecnologia</strong><br>
+                        ✅ <strong>Lançamentos de cinema, jogos de futebol, comerciais e divulgações</strong><br><br>
+                        🔴 A IA descreve automaticamente o que está passando na TV em tempo real!<br><br>
+                        📱 Siga nosso Instagram e WhatsApp para mais novidades!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>TV Nova Juarez • Transmissão 24h • IA automática descreve filmes, jogos, lançamentos e comerciais • Siga @tvnovajuarez_tnj</footer>
+</div>
+
+<script>
+// ========== CANAL OFICIAL ==========
+const CANAL_URL = "https://stmv2.webtvninjas.com.br/tvnovajuarez/tvnovajuarez/playlist.m3u8";
+let hls = null;
+const video = document.getElementById("videoPlayer");
+const loadingOverlay = document.getElementById("loadingOverlay");
+
+function loadTvChannel() {
+    loadingOverlay.style.opacity = "1";
+    if (hls) hls.destroy();
+    video.pause();
+    video.removeAttribute('src');
+    
+    if (Hls.isSupported()) {
+        hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+        hls.loadSource(CANAL_URL);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            video.play().catch(e=>console.log);
+            loadingOverlay.style.opacity = "0";
+        });
+        hls.on(Hls.Events.ERROR, () => loadingOverlay.style.opacity = "0");
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = CANAL_URL;
+        video.load();
+        video.play().catch(e=>console.log);
+        loadingOverlay.style.opacity = "0";
+    } else {
+        loadingOverlay.style.opacity = "0";
+        alert("Navegador não suporta HLS.");
+    }
+}
+
+// ========== IA AUTOMÁTICA DE PROGRAMAÇÃO ==========
+const chatContainer = document.getElementById("chatMessages");
+
+function addIAMessage(text, emoji = "🎬") {
+    const messageDiv = document.createElement("div");
+    messageDiv.className = "message";
+    messageDiv.innerHTML = `
+        <div class="message-avatar">${emoji}</div>
+        <div class="message-bubble">${text.replace(/\n/g, '<br>')}</div>
+    `;
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+// Banco de dados completo de filmes e conteúdos
+const filmesDatabase = [
+    { tipo: "MARVEL", titulo: "Vingadores: Ultimato", descricao: "Os Vingadores se reúnem para reverter as ações de Thanos. Ação épica e emoção! Dublado." },
+    { tipo: "MARVEL", titulo: "Homem-Aranha: Sem Volta Para Casa", descricao: "Peter Parker enfrenta vilões de outros universos. Multiverso e surpresas!" },
+    { tipo: "MARVEL", titulo: "Pantera Negra: Wakanda Para Sempre", descricao: "Homenagem ao Rei T'Challa, mergulho profundo na cultura de Wakanda." },
+    { tipo: "MARVEL", titulo: "Guardiões da Galáxia Vol. 3", descricao: "Aventura espacial com muito humor e trilha sonora incrível." },
+    { tipo: "DC", titulo: "Batman: O Cavaleiro das Trevas", descricao: "Coringa desafia Batman em Gotham. Filme aclamado pela crítica." },
+    { tipo: "DC", titulo: "Mulher-Maravilha 1984", descricao: "Diana Prince enfrenta o empresário Maxwell Lord e a Pantera." },
+    { tipo: "DC", titulo: "Adão Negro", descricao: "Dwayne Johnson como o anti-herói poderoso da DC." },
+    { tipo: "DC", titulo: "The Flash", descricao: "Velocista escarlate viaja no tempo e encontra versões alternativas." },
+    { tipo: "TRAPALHÕES", titulo: "Os Trapalhões na Guerra dos Planetas", descricao: "Didi, Dedé, Mussum e Zacarias em aventura espacial cheia de risadas." },
+    { tipo: "TRAPALHÕES", titulo: "O Cinderelo Trapalhão", descricao: "Clássico com Renato Aragão e os amigos, muito humor brasileiro." },
+    { tipo: "MAZZAROPI", titulo: "O Jeca e a Sereia", descricao: "Mazzaropi como Jeca, comédia caipira e aventura." },
+    { tipo: "MAZZAROPI", titulo: "O Lamparina", descricao: "História divertida no interior de São Paulo." },
+    { tipo: "CHAVES", titulo: "Chaves em: A Vizinhança", descricao: "As trapalhadas do menino do barril na vila." },
+    { tipo: "CHAPOLIN", titulo: "Chapolin Colorado - O mais forte!", descricao: "Super-herói atrapalhado salva o dia com sua marreta biônica." },
+    { tipo: "JACKIE CHAN", titulo: "O Mestre Invencível", descricao: "Kung Fu e comédia, cenas de luta espetaculares." },
+    { tipo: "JACKIE CHAN", titulo: "Hora do Rush", descricao: "Policial de Hong Kong em parceria com Chris Tucker." },
+    { tipo: "BRUCE LEE", titulo: "Operação Dragão", descricao: "Clássico absoluto das artes marciais. Bruce Lee em sua melhor forma." },
+    { tipo: "BRUCE LEE", titulo: "O Voo do Dragão", descricao: "Lutas lendárias e filosofia marcial." },
+    { tipo: "TERROR", titulo: "Invocação do Mal 3", descricao: "Caso real de possessão, muito suspense e medo." },
+    { tipo: "TERROR", titulo: "Halloween Ends", descricao: "Michael Myers retorna para a conclusão épica." },
+    { tipo: "CIÊNCIA", titulo: "Interestelar", descricao: "Viagem espacial, buracos de minhoca e teoria da relatividade." },
+    { tipo: "CIÊNCIA", titulo: "O Jogo da Imitação", descricao: "Alan Turing e a invenção do computador na 2ª Guerra." },
+];
+
+let programIndex = 0;
+
+function gerarMensagemPrograma() {
+    const programa = filmesDatabase[programIndex % filmesDatabase.length];
+    programIndex++;
+    
+    let categoriaEmoji = "🎬";
+    if (programa.tipo === "MARVEL") categoriaEmoji = "🦸‍♂️";
+    else if (programa.tipo === "DC") categoriaEmoji = "🦇";
+    else if (programa.tipo === "TRAPALHÕES") categoriaEmoji = "😂";
+    else if (programa.tipo === "MAZZAROPI") categoriaEmoji = "🌽";
+    else if (programa.tipo === "CHAVES" || programa.tipo === "CHAPOLIN") categoriaEmoji = "📺";
+    else if (programa.tipo === "JACKIE CHAN") categoriaEmoji = "🥋";
+    else if (programa.tipo === "BRUCE LEE") categoriaEmoji = "🐉";
+    else if (programa.tipo === "TERROR") categoriaEmoji = "😱";
+    else if (programa.tipo === "CIÊNCIA") categoriaEmoji = "🔬";
+    
+    return {
+        texto: `<strong>📡 AGORA NA TV NOVA JUAREZ</strong><br><br>
+                ${categoriaEmoji} <strong>${programa.tipo}</strong><br>
+                🎥 <strong>${programa.titulo}</strong><br>
+                📖 ${programa.descricao}<br><br>
+                🎤 <em>A TV Nova Juarez exibe o melhor do cinema e cultura! Fique ligado.</em>`,
+        emoji: categoriaEmoji
+    };
+}
+
+const eventosEspeciais = [
+    { tipo: "LANÇAMENTO", msg: "⚡ **Lançamento nos cinemas!** ⚡<br>Deadpool 3 estreia em breve! Garanta seu ingresso. A TV Nova Juarez recomenda!" },
+    { tipo: "FUTEBOL", msg: "⚽ **ALERTA DE JOGO!** ⚽<br>Hoje às 21h: Brasil x Argentina pelas Eliminatórias! TV Nova Juarez exibe o pré-jogo ao vivo." },
+    { tipo: "COMERCIAL", msg: "📢 **COMERCIAL** 📢<br>Divulgação: Festival de Cinema de Juazeiro! Inscreva seu curta-metragem. Apoio TV Nova Juarez." },
+    { tipo: "DIVULGAÇÃO", msg: "🎉 **DIVULGAÇÃO CULTURAL** 🎉<br>Show de Capoeira no próximo sábado na Praça Central! Venha prestigiar a cultura nordestina." },
+    { tipo: "LANCAMENTO", msg: "🍿 **Novidade nos cinemas!** 🍿<br>Wonka - A história do excêntrico fabricante de chocolates. Em cartaz!" },
+    { tipo: "FUTEBOL", msg: "🏆 **Futebol na TV!** 🏆<br>Final do Campeonato Paraibano: Treze x Campinense. TV Nova Juarez transmite ao vivo!" }
+];
+
+let eventoIndex = 0;
+let contador = 0;
+
+function updateProgramInfo() {
+    let mensagem;
+    let emoji;
+    
+    if (contador % 4 === 0 && contador > 0) {
+        const evento = eventosEspeciais[eventoIndex % eventosEspeciais.length];
+        mensagem = evento.msg;
+        if (evento.tipo === "LANÇAMENTO") emoji = "🍿";
+        else if (evento.tipo === "FUTEBOL") emoji = "⚽";
+        else if (evento.tipo === "COMERCIAL") emoji = "📢";
+        else emoji = "📣";
+        eventoIndex++;
+    } else {
+        const prog = gerarMensagemPrograma();
+        mensagem = prog.texto;
+        emoji = prog.emoji;
+    }
+    contador++;
+    addIAMessage(mensagem, emoji);
+}
+
+// Tela cheia
+function fullscreen() {
+    const wrapper = document.querySelector(".player-wrapper");
+    if (wrapper.requestFullscreen) wrapper.requestFullscreen();
+    else if (wrapper.webkitRequestFullscreen) wrapper.webkitRequestFullscreen();
+}
+
+function volumeUp() { if(video.volume < 0.95) video.volume += 0.1; if(video.muted) video.muted=false; }
+function volumeDown() { if(video.volume > 0.05) video.volume -= 0.1; if(video.muted) video.muted=false; }
+function toggleMute() { video.muted = !video.muted; }
+function reload() { loadTvChannel(); }
+
+document.getElementById("volUpBtn").onclick = volumeUp;
+document.getElementById("volDownBtn").onclick = volumeDown;
+document.getElementById("muteBtn").onclick = toggleMute;
+document.getElementById("fullscreenBtn").onclick = fullscreen;
+document.getElementById("reloadBtn").onclick = reload;
+
+loadTvChannel();
+
+setTimeout(() => {
+    addIAMessage(`🌟 **IA DA TV NOVA JUAREZ - MODO COMPLETO ATIVADO!** 🌟<br><br>
+    ✅ Sei falar sobre TODOS os filmes:<br>
+    • Marvel, DC, Trapalhões, Mazzaropi, Chaves, Chapolin<br>
+    • Jackie Chan, Bruce Lee, Terror, Ciência e Tecnologia<br>
+    • Lançamentos de cinema, jogos de futebol, comerciais e divulgações!<br><br>
+    📱 Siga nosso Instagram: @tvnovajuarez_tnj | WhatsApp: (21) 97751-9001`, "🧠");
+    
+    setInterval(() => {
+        updateProgramInfo();
+    }, 25000);
+    
+    setTimeout(() => updateProgramInfo(), 3000);
+}, 1500);
+</script>
+</body>
+</html>
